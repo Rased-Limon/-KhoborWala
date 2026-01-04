@@ -17,7 +17,30 @@ KhoborWala is a modern news publishing and blogging platform built with ASP.NET 
 
 ---
 
-## Screenshots
+## Deployment
+
+This application can be hosted for free using Railway (railway.app).
+
+### Prerequisites
+- GitHub account
+- Railway account (free)
+
+### Steps
+1. Create a new repository on GitHub.
+2. Push this code to your GitHub repo:
+   ```
+   git remote add origin https://github.com/yourusername/yourrepo.git
+   git push -u origin master
+   ```
+3. Go to [Railway](https://railway.app), sign up, and create a new project.
+4. Connect your GitHub repo to Railway.
+5. Add a PostgreSQL database in Railway (free tier).
+6. Railway will auto-deploy the app. The DATABASE_URL environment variable will be set automatically.
+7. Access your live site via the provided Railway URL.
+
+For local development, use SQL Server as configured in `appsettings.json`.
+
+---
 
 Add screenshots of your project here:
 
@@ -136,11 +159,7 @@ Pull requests are welcome! For major changes, please open an issue first to disc
 
 This project is licensed under the MIT License.
 
----
-
-## Contact
-
-For questions or support, open an issue or contact the maintainer at [imrannazirudoy@gmail.com].
+-
 
 ---
 
