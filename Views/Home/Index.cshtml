@@ -1,0 +1,93 @@
+﻿@model IEnumerable<MediumClone.Models.Post>
+@{
+    ViewData["Title"] = "Home Page";
+}
+
+<h1 class="mb-4">Latest News</h1>
+
+@if (Model != null && Model.Any())
+{
+        <div class="row">
+        @foreach (var post in Model)
+        {
+            var likeCount = ViewBag.LikeCounts != null && ViewBag.LikeCounts.ContainsKey(post.Id)
+                ? ViewBag.LikeCounts[post.Id]
+                : 0;
+
+                    <div class="col-md-4 mb-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h5 class="card-title">@post.Title</h5>
+                                <p class="card-text">
+                            @(string.IsNullOrEmpty(post.Content) ? "" : post.Content.Substring(0, Math.Min(post.Content.Length, 100)) + "...")
+                                </p>
+                                <p class="card-text"><small class="text-muted">Category: @post.Category</small></p>
+                                <p class="card-text"><small class="text-muted">Views: @post.ViewCount</small></p>
+
+                                <!-- Like Button -->
+                                <form asp-controller="Post" asp-action="React" asp-route-id="@post.Id" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-outline-success btn-sm">
+                                        👍 Like <span class="badge bg-success">@likeCount</span>
+                                    </button>
+                                </form>
+
+                                <!-- Read More -->
+                                <a asp-controller="Post" asp-action="Details" asp-route-id="@post.Id" class="btn btn-primary btn-sm">Read More</a>
+
+                                <!-- Edit/Delete (if owner) -->
+                        @if (User?.Identity?.IsAuthenticated == true && User.Identity.Name == post.Username)
+                        {
+                                        <a asp-controller="Post" asp-action="Edit" asp-route-id="@post.Id" class="btn btn-warning btn-sm ms-2">Edit</a>
+                                        <a asp-controller="Post" asp-action="Delete" asp-route-id="@post.Id" class="btn btn-danger btn-sm ms-2">Delete</a>
+                        }
+
+                                <!-- Comment Section -->
+                                <hr />
+                                <h6>Comments</h6>
+
+                                <!-- Existing Comments -->
+                        @if (post.Comments != null && post.Comments.Any())
+                        {
+                                        <ul class="list-unstyled small">
+                                @foreach (var comment in post.Comments.Take(3))
+                                {
+                                                    <li class="mb-1">
+                                                        <strong>@comment.Username</strong>: @comment.Content
+                                                    </li>
+                                }
+                                @if (post.Comments.Count > 3)
+                                {
+                                                    <li><a asp-controller="Post" asp-action="Details" asp-route-id="@post.Id">View all comments...</a></li>
+                                }
+                                        </ul>
+                        }
+                        else
+                        {
+                                        <p class="text-muted small">No comments yet.</p>
+                        }
+
+                                <!-- Add Comment (if authenticated) -->
+                        @if (User?.Identity?.IsAuthenticated == true)
+                        {
+                                        <form asp-controller="Comment" asp-action="Create" method="post" class="mt-2">
+                                            <input type="hidden" name="PostId" value="@post.Id" />
+                                            <div class="input-group input-group-sm">
+                                                <input name="Text" class="form-control" placeholder="Add a comment..." required />
+                                                <button type="submit" class="btn btn-outline-primary">Post</button>
+                                            </div>
+                                        </form>
+                        }
+                        else
+                        {
+                                        <p class="small text-muted">Login to comment.</p>
+                        }
+                            </div>
+                        </div>
+                    </div>
+        }
+        </div>
+}
+else
+{
+        <p>No posts available.</p>
+}
